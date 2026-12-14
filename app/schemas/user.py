@@ -1,8 +1,8 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
-from enum import Enum
+from enum import IntEnum
 
 
-class SexEnum(Enum):
+class SexEnum(IntEnum):
     MALE = 1
     FEMALE = 0
 
@@ -10,7 +10,7 @@ class SexEnum(Enum):
 class User(BaseModel):
     model_config=ConfigDict(from_attributes=True)
 
-    username: str
+    userName: str
     password: str
     email: EmailStr | None = None
     phone: str = Field(min_length=11, max_length=11, default=None)
@@ -19,7 +19,7 @@ class User(BaseModel):
 
 
 class RegisterReq(User):
-    confirm_pwd: str
+    confirm_pwd: str = Field(exclude=True)
 
     @model_validator(mode="after")
     def check_pwd(self):
@@ -33,7 +33,7 @@ class RegisterReq(User):
 
 
 class LoginReq(BaseModel):
-    username: str
+    userName: str
     password: str
 
 

@@ -21,7 +21,7 @@ SessionFactory = sessionmaker(bind=DatabaseEngine)
 
 def get_db():
     with SessionFactory() as db:
-        yield
+        yield db
 
 
 def create_tables():
