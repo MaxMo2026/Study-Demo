@@ -1,0 +1,42 @@
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from enum import Enum
+
+
+class SexEnum(Enum):
+    MALE = 1
+    FEMALE = 0
+
+
+class User(BaseModel):
+    model_config=ConfigDict(from_attributes=True)
+
+    username: str
+    password: str
+    email: EmailStr | None = None
+    phone: str = Field(min_length=11, max_length=11, default=None)
+    age: int = Field(ge=0, le=120, default=20)
+    sex: SexEnum = SexEnum.MALE
+
+
+class RegisterReq(User):
+    confirm_pwd: str
+
+    @model_validator(mode="after")
+    def check_pwd(self):
+        if self.password != self.confirm_pwd:
+            raise ValueError("两次密码输入不一致")
+
+        if self.email is None and self.phone is None:
+            raise ValueError("请输入手机号或邮箱")
+
+        return self
+
+
+class LoginReq(BaseModel):
+    username: str
+    password: str
+
+
+
+class UserOut(User):
+    id: int
