@@ -1,0 +1,23 @@
+[tool.ruff]
+# 与 venv 中的 Python 版本保持一致
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+# 显式声明规则集，避免随 Ruff 版本变化的"默认规则"造成满屏报错
+select = [
+    "E4",  # import 相关错误
+    "E7",  # 语法风格
+    "E9",  # 运行时错误
+    "F",   # pyflakes：未使用变量/导入等
+    "I",   # isort：导入排序
+]
+
+[tool.ruff.lint.isort]
+# 让 Ruff 知道 app 是本项目的一手代码，避免被归到第三方分组
+known-first-party = ["app"]
+# 与 from x import a, b 的括号/单行风格保持一致
+force-single-line = false
+
+[tool.ruff.format]
+quote-style = "double"

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -6,7 +6,6 @@ from app.db.base import get_db
 from app.models.users import User
 from app.schemas.user import LoginReq, RegisterReq, UserOut
 from app.utils.jwt import create_token
-
 
 AuthRouter = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -33,9 +32,7 @@ def login(userinfo: LoginReq, db: Session = Depends(get_db)):
     """用户登录"""
 
     row = db.scalar(
-        select(User).where(
-            User.userName == userinfo.userName, User.password == userinfo.password
-        )
+        select(User).where(User.userName == userinfo.userName, User.password == userinfo.password)
     )
 
     if row is None:

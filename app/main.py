@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+
 from app.db.base import create_tables
 from app.routers.api import routers
 

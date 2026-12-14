@@ -1,5 +1,6 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 from enum import IntEnum
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 
 class SexEnum(IntEnum):
@@ -8,12 +9,12 @@ class SexEnum(IntEnum):
 
 
 class User(BaseModel):
-    model_config=ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True)
 
     userName: str
     password: str
     email: EmailStr | None = None
-    phone: str = Field(min_length=11, max_length=11, default=None)
+    phone: str | None = Field(min_length=11, max_length=11, default=None)
     age: int = Field(ge=0, le=120, default=20)
     sex: SexEnum = SexEnum.MALE
 
@@ -35,7 +36,6 @@ class RegisterReq(User):
 class LoginReq(BaseModel):
     userName: str
     password: str
-
 
 
 class UserOut(User):

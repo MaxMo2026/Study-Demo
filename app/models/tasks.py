@@ -1,11 +1,10 @@
 from datetime import datetime
+from enum import StrEnum
 
-from sqlalchemy import DateTime, func
+from sqlalchemy import DateTime, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
-
-from enum import StrEnum
 
 
 class StatusEnum(StrEnum):
@@ -19,10 +18,12 @@ class Tasks(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     project_id: Mapped[int]
-    title: Mapped[str] = mapped_column(max_length=64, min_length=4)
-    description: Mapped[str | None] = mapped_column(max_length=256)
+    title: Mapped[str] = mapped_column(String(64))
+    description: Mapped[str | None] = mapped_column(String(256), nullable=True)
     status: Mapped[StatusEnum] = mapped_column(default=StatusEnum.TODO)
-    priority: Mapped[int] = mapped_column(min=1, max=3)
+    priority: Mapped[int] = mapped_column(default=1)
     due_date: Mapped[datetime] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), onupdate=func.now()
+    )

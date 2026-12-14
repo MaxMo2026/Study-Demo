@@ -1,6 +1,5 @@
 from fastapi import APIRouter
 
-
 TaskRouter = APIRouter(prefix="/tasks", tags=["tasks"])
 
 
