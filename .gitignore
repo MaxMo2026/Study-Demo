@@ -1,20 +1,31 @@
-# 环境变量（含数据库密码、密钥），禁止提交
-Project1/Server/.env
+# ============================================================
+# 全局忽略规则：按「名称」匹配任意层级，新增项目无需再改本文件。
+# 无论 ProjectN/ 下是 Server/ + Web/ 还是别的结构，都自动生效。
+# ============================================================
 
-# Python
+# 环境变量与密钥（含数据库密码、JWT 密钥；模板 .env.example 仍提交）
+.env
+.env.*
+!.env.example
+
+# 依赖目录与虚拟环境
+node_modules/
+venv/
+.venv/
+
+# Python 缓存
 __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
 
-# 虚拟环境
-Project1/Server/venv/
-Project1/Server/.venv/
+# 构建产物
+dist/
+build/
 
-# IDE
+# IDE / 编辑器
 .idea/
 .vscode/
 
+# WorkBuddy 项目数据
 .workbuddy/
-
-Project1/Web/node_modules/
