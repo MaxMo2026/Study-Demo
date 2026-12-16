@@ -5,7 +5,7 @@
 
 ## 技术栈
 
-- React 18 + Vite 6
+- React 18 + Vite 6 + TypeScript 5.7
 - React Router（路由）
 - Zustand（状态管理）
 - Axios（HTTP，拦截器待写）
@@ -17,13 +17,17 @@
 Web/
 ├── index.html
 ├── package.json
-├── vite.config.js       # 端口 5174，/api 代理到后端 8001
+├── vite.config.ts       # 端口 5174，/api 代理到后端 8001
+├── tsconfig.json        # TypeScript 项目引用配置
+├── tsconfig.app.json    # 应用代码编译配置
+├── tsconfig.node.json   # Vite 配置编译配置
 └── src/
-    ├── main.jsx         # 入口：挂载 React + BrowserRouter
-    ├── App.jsx          # 路由出口（骨架占位页）
-    ├── api/request.js   # Axios 实例骨架（拦截器待写）
+    ├── vite-env.d.ts    # Vite 客户端类型声明
+    ├── main.tsx         # 入口：挂载 React + BrowserRouter
+    ├── App.tsx          # 路由出口（骨架占位页）
+    ├── api/request.ts   # Axios 实例骨架（拦截器待写）
     ├── router/          # 路由定义（待写）
-    ├── store/index.js   # Zustand store 骨架
+    ├── store/index.ts   # Zustand store 骨架
     ├── layouts/         # 布局组件（待写）
     ├── views/           # 业务页面（待写）
     ├── components/      # 通用组件（待写）
