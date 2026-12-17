@@ -11,6 +11,7 @@
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
     "@bytemd/plugin-gfm": "^1.21.0",
+    "@bytemd/react": "^1.22.0",
     "antd": "^6.7.4",
     "axios": "^1.7.9",
     "bytemd": "^1.21.0",
