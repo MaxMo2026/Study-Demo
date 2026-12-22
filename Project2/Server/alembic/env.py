@@ -12,14 +12,13 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from app.config import APPCONFIG
-from app.db.base import Base  # noqa: F401 —— 所有模型通过 Base.metadata 汇入
-
-# 后续定义了模型后，在此处显式 import，例如：
-# from app.models.note import Note  # noqa: F401
+from app.models.base import Base  # noqa: F401 —— 所有模型通过 Base.metadata 汇入
+import app.models  # noqa: F401 —— 显式导入，确保模型注册进 metadata
 
 config = context.config
-# 密码只存在 .env，运行时注入，避免写进 alembic.ini
-config.set_main_option("sqlalchemy.url", APPCONFIG.DB_CONFIG)
+# 密码只存在 .env，运行时注入，避免写进 alembic.ini。
+# configparser 会把 % 当插值语法（密码 URL 编码如 %40 会触发报错），注入前需转义为 %%
+config.set_main_option("sqlalchemy.url", APPCONFIG.DB_CONFIG.replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)

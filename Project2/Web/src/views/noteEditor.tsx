@@ -1,36 +1,113 @@
-import { LeftOutlined } from "@ant-design/icons"
-import { Input, Select } from "antd"
-import { useState } from "react"
-import type { NoteInfo } from "../types/note"
+import { useCallback, useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { App, Button, Input, Select } from 'antd'
+import { LeftOutlined, SaveOutlined } from '@ant-design/icons'
 import gfm from '@bytemd/plugin-gfm'
 import { Editor, Viewer } from '@bytemd/react'
 
 import 'bytemd/dist/index.css'
 
+import { createNote, getNoteDetail, pickErrorMessage, updateNote } from '../api/note'
+import type { NoteInfo } from '../types/note'
+
+const plugins = [
+    gfm(),
+    // Add more plugins here
+]
 
 const NoteEditor: React.FC = () => {
-    const [noteInfo, setNoteInfo] = useState<NoteInfo>({} as NoteInfo)
+    const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
+    const { message } = App.useApp()
 
-    const [tagList] = useState([
-        { value: 1, label: '生活' },
-        { value: 2, label: '学习' },
-        { value: 3, label: '娱乐' },
-    ])
+    // URL 中的 id 是编辑态；没有 id 则进入新建态
+    const rawId = searchParams.get('id')
+    const noteId = rawId && Number.isInteger(Number(rawId)) ? Number(rawId) : undefined
+    const isEditing = typeof noteId === 'number'
 
-    const plugins = [
-        gfm(),
-        // Add more plugins here
-    ]
+    const [noteInfo, setNoteInfo] = useState<NoteInfo>({
+        name: '',
+        value: '',
+        description: '',
+        tags: [],
+    })
+    const [loading, setLoading] = useState(false)
+    const [saving, setSaving] = useState(false)
 
-    const onTagChange = (value: { value: number, label: string }) => {
-        console.log(value)
+    const loadNote = useCallback(async () => {
+        if (!noteId) {
+            setNoteInfo({ name: '', value: '', description: '', tags: [] })
+            return
+        }
+        setLoading(true)
+        try {
+            const row = await getNoteDetail(noteId)
+            setNoteInfo({
+                id: row.id,
+                name: row.name,
+                value: row.content,
+                description: row.description,
+                tags: row.tags,
+            })
+        } catch (error) {
+            message.error(pickErrorMessage(error, '笔记详情加载失败'))
+            navigate('/noteList', { replace: true })
+        } finally {
+            setLoading(false)
+        }
+    }, [message, navigate, noteId])
+
+    useEffect(() => {
+        void loadNote()
+    }, [loadNote])
+
+    const onTagChange = (value: string[]) => {
+        setNoteInfo((prev) => ({ ...prev, tags: value }))
+    }
+
+    const saveNote = async () => {
+        const name = noteInfo.name.trim()
+        if (name.length < 4) {
+            message.warning('标题至少 4 个字符')
+            return
+        }
+
+        const payload = {
+            name,
+            description: noteInfo.description?.trim() || undefined,
+            content: noteInfo.value,
+            tags: (noteInfo.tags ?? []).map((tag) => tag.trim()).filter(Boolean),
+        }
+
+        setSaving(true)
+        try {
+            if (isEditing && noteId) {
+                await updateNote(noteId, payload)
+                message.success('保存成功')
+            } else {
+                await createNote(payload)
+                message.success('创建成功')
+            }
+            navigate('/noteList')
+        } catch (error) {
+            message.error(pickErrorMessage(error, '保存失败，请稍后重试'))
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    const backToList = () => {
+        navigate('/noteList')
     }
 
     return (
         <div className="mx-auto flex h-screen min-h-[560px] max-w-6xl flex-col px-6 py-8">
-            {/* 顶部栏：返回 + 标题（无边框大字号，视觉上是文档标题而非表单） */}
+            {/* 顶部栏：返回 + 标题 + 保存 */}
             <div className="flex items-center gap-2 pb-3 border-b border-gray-100">
-                <span className="flex w-8 h-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:text-gray-700 hover:bg-gray-100 cursor-pointer">
+                <span
+                    className="flex w-8 h-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+                    onClick={backToList}
+                >
                     <LeftOutlined />
                 </span>
                 <Input
@@ -38,19 +115,46 @@ const NoteEditor: React.FC = () => {
                     className="!text-xl !font-semibold"
                     placeholder="输入笔记标题..."
                     value={noteInfo.name}
+                    disabled={loading}
                     onChange={(e) => setNoteInfo({ ...noteInfo, name: e.target.value })}
                 />
+                <Button
+                    type="primary"
+                    icon={<SaveOutlined />}
+                    loading={saving}
+                    disabled={loading}
+                    onClick={() => void saveNote()}
+                >
+                    {isEditing ? '保存' : '创建'}
+                </Button>
             </div>
 
             {/* 标签行 */}
-            <div className="mt-4 flex items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-3">
                 <span className="shrink-0 text-sm text-gray-400">标签</span>
                 <Select
                     mode="tags"
-                    options={tagList}
-                    onChange={onTagChange}
+                    allowClear
+                    tokenSeparators={[',', '，']}
                     placeholder="输入可添加标签.."
                     className="!w-md max-w-full"
+                    value={noteInfo.tags}
+                    disabled={loading}
+                    onChange={onTagChange}
+                    options={[]}
+                />
+            </div>
+
+            {/* 摘要行：可选字段，列表页会展示 */}
+            <div className="mt-3 flex items-start gap-3">
+                <span className="shrink-0 pt-1 text-sm text-gray-400">摘要</span>
+                <Input.TextArea
+                    autoSize={{ minRows: 1, maxRows: 3 }}
+                    placeholder="填写摘要（可选）..."
+                    className="!w-md max-w-full"
+                    value={noteInfo.description}
+                    disabled={loading}
+                    onChange={(e) => setNoteInfo({ ...noteInfo, description: e.target.value })}
                 />
             </div>
 
@@ -74,7 +178,7 @@ const NoteEditor: React.FC = () => {
                         value={noteInfo.value}
                         plugins={plugins}
                         onChange={(v) => {
-                            setNoteInfo({ ...noteInfo, value: v })
+                            setNoteInfo((prev) => ({ ...prev, value: v }))
                         }}
                     />
                 </div>

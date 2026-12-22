@@ -2,12 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.config import APPCONFIG
-
-
-class Base(DeclarativeBase):
-    """所有表模型的父类，统一收集 metadata"""
-
-    pass
+from app.models.base import Base
 
 
 def create_db_engine():

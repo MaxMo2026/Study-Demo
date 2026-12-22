@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { App, Button, Card, Checkbox, Form, Input, Tabs, Typography } from 'antd'
 import { LockOutlined, UserOutlined } from '@ant-design/icons'
 
@@ -24,11 +24,27 @@ function pickErrorMessage(error: unknown, fallback: string): string {
 
 export default function Login() {
     const navigate = useNavigate()
+    const location = useLocation()
     const { message } = App.useApp()
     const [loading, setLoading] = useState(false)
     const [activeTab, setActiveTab] = useState('login')
+    const [loginFormIns] = Form.useForm<LoginValues>()
+    const [regFormIns] = Form.useForm<RegisterValues>()
 
     const setAuth = useAppStore((s) => s.setAuth)
+    const token = useAppStore((s) => s.token)
+
+    // 已登录用户不再停留在登录页，直接回工作台
+    if (token) {
+        return <Navigate to="/" replace />
+    }
+
+    // 被路由守卫拦截时，守卫通过 state.from 带来来源页；
+    // axios 401 拦截器是硬跳转，走 sessionStorage（无法携带 state）
+    const redirectTarget =
+        (location.state as { from?: string } | null)?.from ??
+        sessionStorage.getItem('auth_redirect') ??
+        '/'
 
     const onLogin = async (values: LoginValues) => {
         setLoading(true)
@@ -38,8 +54,9 @@ export default function Login() {
                 password: values.password,
             })
             setAuth(data.token, { id: data.id, userName: data.userName })
+            sessionStorage.removeItem('auth_redirect')
             message.success('登录成功，欢迎回来')
-            navigate('/', { replace: true })
+            navigate(redirectTarget, { replace: true })
         } catch (error) {
             message.error(pickErrorMessage(error, '登录失败，请检查用户名或密码'))
         } finally {
@@ -56,6 +73,8 @@ export default function Login() {
                 confirm_pwd: values.confirm_pwd,
             })
             message.success('注册成功，请登录')
+            regFormIns.resetFields()
+            loginFormIns.setFieldsValue({ userName: values.userName })
             setActiveTab('login')
         } catch (error) {
             message.error(pickErrorMessage(error, '注册失败，请稍后重试'))
@@ -66,6 +85,7 @@ export default function Login() {
 
     const loginForm = (
         <Form<LoginValues>
+            form={loginFormIns}
             name="login"
             layout="vertical"
             requiredMark={false}
@@ -106,6 +126,7 @@ export default function Login() {
 
     const registerForm = (
         <Form<RegisterValues>
+            form={regFormIns}
             name="register"
             layout="vertical"
             requiredMark={false}
